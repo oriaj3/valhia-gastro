@@ -99,11 +99,11 @@ Este documento es la hoja de ruta para construir el proyecto siguiendo **Spec-Dr
 **Referencias:** `AGENTS.md` (sección 3.3), `05-UI-SPEC.md` (secciones 1, 2, 3A, 3B, 3E, 3G, 4).
 
 ### Tareas
-- [ ] Configurar tema SaaS (`rx.theme`) y layout reutilizable en `valhia_comanda/components/layout.py` (Sidebar con navegación, Topbar con campana y contador de alertas no leídas).
-- [ ] Implementar `state/auth_state.py` y `pages/login.py` (validación contra `auth_service`, protección de rutas privadas).
-- [ ] Implementar `state/dashboard_state.py` y `pages/dashboard.py` (4 KPIs en vivo, Centro de Alertas con botones "Marcar como leída" / "Marcar todas", resumen de últimos pedidos y próximas reservas).
-- [ ] Implementar `state/menu_state.py` y `pages/menu.py` (banner informativo arquitectura TPV/`MenuProvider`, buscador, filtro por categoría, botón "Recargar carta" en caliente y tarjetas con ingredientes/alérgenos).
-- [ ] Implementar `state/simulator_state.py` y `pages/simulator.py`:
+- [x] Configurar tema SaaS (`rx.theme`) y layout reutilizable en `valhia_comanda/components/layout.py` (Sidebar con navegación, Topbar con campana y contador de alertas no leídas).
+- [x] Implementar `state/auth_state.py` y `pages/login.py` (validación contra `auth_service`, protección de rutas privadas).
+- [x] Implementar `state/dashboard_state.py` y `pages/dashboard.py` (4 KPIs en vivo, Centro de Alertas con botones "Marcar como leída" / "Marcar todas", resumen de últimos pedidos y próximas reservas).
+- [x] Implementar `state/menu_state.py` y `pages/menu.py` (banner informativo arquitectura TPV/`MenuProvider`, buscador, filtro por categoría, botón "Recargar carta" en caliente y tarjetas con ingredientes/alérgenos).
+- [x] Implementar `state/simulator_state.py` y `pages/simulator.py`:
   - Interfaz de chat con burbujas, indicador de carga (`yield`), chips de prueba rápida, botón "Refrescar mensajes" y botón "Nueva conversación".
   - Renderizado real de botones interactivos (`Confirmar pedido` / `Cancelar`) invocando `handle_interactive_action`.
 
