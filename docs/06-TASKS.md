@@ -117,13 +117,13 @@ Este documento es la hoja de ruta para construir el proyecto siguiendo **Spec-Dr
 **Referencias:** `05-UI-SPEC.md` (secciones 3C, 3D, 3F, 4).
 
 ### Tareas
-- [ ] Implementar `state/orders_state.py` y `pages/orders.py`:
+- [x] Implementar `state/orders_state.py` y `pages/orders.py`:
   - Filtros por estado, tarjetas con canal, artículos, total y hora estimada de recogida.
   - Botones de transición (`Empezar a preparar` -> `Marcar como Listo (Avisar cliente)` -> `Marcar entregado`) usando `rx.match` y `rx.toast.success`.
-- [ ] Implementar `state/reservations_state.py` y `pages/reservations.py`:
+- [x] Implementar `state/reservations_state.py` y `pages/reservations.py`:
   - Filtros (`Hoy`, `Próximas`, `Todas`) y por estado.
   - Indicador de sincronización con Google Calendar (`google_event_id` o modo mock) y acciones rápidas (`Completar`, `Cancelar`).
-- [ ] Implementar `state/insights_state.py` y `pages/insights.py`:
+- [x] Implementar `state/insights_state.py` y `pages/insights.py`:
   - Selector de periodo, botón "Generar nuevo informe con IA" con estado de carga (`yield`), historial de informes guardados y renderizado limpio con `rx.markdown`.
 
 ### Definition of Done (Fase 6)
