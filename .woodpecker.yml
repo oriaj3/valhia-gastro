@@ -1,6 +1,7 @@
 when:
-  branch: main
-  event: push
+  - event: push
+    branch: main
+  - event: manual
 
 steps:
   - name: test
