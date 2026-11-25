@@ -19,18 +19,21 @@ steps:
       - set -eu
       - mkdir -p /apps/valhia-comanda/data
       - '[ -f /apps/valhia-comanda/data/carta.md ] || cp data/carta.md /apps/valhia-comanda/data/carta.md'
-      - API_URL_VAL="http://localhost:8085"
-      - HOST_PORT_VAL="8085"
       - |
+        API_URL_VAL="http://localhost:8085"
+        HOST_PORT_VAL="8085"
         if [ -f /apps/valhia-comanda/.env ]; then
-          parsed_api=$(grep -E '^API_URL=' /apps/valhia-comanda/.env | tail -n1 | cut -d'=' -f2- | tr -d '"' | tr -d "'")
-          parsed_port=$(grep -E '^HOST_PORT=' /apps/valhia-comanda/.env | tail -n1 | cut -d'=' -f2- | tr -d '"' | tr -d "'")
-          [ -n "$parsed_api" ] && API_URL_VAL="$parsed_api"
-          [ -n "$parsed_port" ] && HOST_PORT_VAL="$parsed_port"
+          parsed_api=$(grep -E '^API_URL=' /apps/valhia-comanda/.env | tail -n1 | cut -d'=' -f2- | tr -d '\r' | tr -d '"' | tr -d "'")
+          parsed_port=$(grep -E '^HOST_PORT=' /apps/valhia-comanda/.env | tail -n1 | cut -d'=' -f2- | tr -d '\r' | tr -d '"' | tr -d "'")
+          if [ -n "$parsed_api" ]; then API_URL_VAL="$parsed_api"; fi
+          if [ -n "$parsed_port" ]; then HOST_PORT_VAL="$parsed_port"; fi
+        else
+          echo "ERROR: Falta /apps/valhia-comanda/.env en el host" >&2
+          exit 1
         fi
-      - docker build --build-arg API_URL="$API_URL_VAL" -t valhia-comanda:latest .
-      - docker rm -f valhia-comanda || true
-      - |
+        echo "Building with API_URL=$API_URL_VAL (HOST_PORT=$HOST_PORT_VAL)"
+        docker build --build-arg API_URL="$API_URL_VAL" -t valhia-comanda:latest .
+        docker rm -f valhia-comanda || true
         docker run -d \
           --name valhia-comanda \
           --restart unless-stopped \
