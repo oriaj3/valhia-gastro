@@ -56,15 +56,15 @@ Este documento es la hoja de ruta para construir el proyecto siguiendo **Spec-Dr
 **Referencias:** `04-AI-AGENT-SPEC.md` (completo).
 
 ### Tareas
-- [ ] Implementar `core/ai/prompts.py` con el `SYSTEM_PROMPT` dinámico (inyectando fecha/hora en `Europe/Madrid`, nombre del restaurante, horarios, reglas de alérgenos, recomendaciones por presupuesto, *upselling* natural y confirmación por botón).
-- [ ] Implementar `core/ai/tools.py` con las 10 herramientas y sus esquemas Pydantic estrictos:
+- [x] Implementar `core/ai/prompts.py` con el `SYSTEM_PROMPT` dinámico (inyectando fecha/hora en `Europe/Madrid`, nombre del restaurante, horarios, reglas de alérgenos, recomendaciones por presupuesto, *upselling* natural y confirmación por botón).
+- [x] Implementar `core/ai/tools.py` con las 10 herramientas y sus esquemas Pydantic estrictos:
   - `get_menu_items`, `get_estimated_prep_time`
   - `create_draft_order`, `get_my_orders`, `cancel_my_order`
   - `check_table_availability`, `create_reservation`, `get_my_reservations`, `modify_reservation`, `cancel_reservation`
   - Inyección segura de `user_id` y `channel` desde el contexto (nunca desde el LLM) y captura de `ValidationError` devolviendo `{"ok": false, "error": "..."}`.
-- [ ] Implementar `core/ai/agent.py` usando `AsyncOpenAI` apuntando a OpenRouter (`base_url`, `default_headers`, `extra_body={"models": [...]}` para fallback automático, timeout 30s, ventana de 12 mensajes, máximo 5 iteraciones de *tool calling* y adjuntado automático de botones al detectar `requires_button_confirmation`).
-- [ ] Implementar `core/services/insights_service.py` (lectura de últimos mensajes en `conversation_messages`, llamada a OpenRouter con `LLM_INSIGHTS_MODEL` + fallback y persistencia en `insight_reports`).
-- [ ] Crear `tests/test_ai_tools.py` cubriendo los 6 escenarios de verificación definidos en `04-AI-AGENT-SPEC.md`.
+- [x] Implementar `core/ai/agent.py` usando `AsyncOpenAI` apuntando a OpenRouter (`base_url`, `default_headers`, `extra_body={"models": [...]}` para fallback automático, timeout 30s, ventana de 12 mensajes, máximo 5 iteraciones de *tool calling* y adjuntado automático de botones al detectar `requires_button_confirmation`).
+- [x] Implementar `core/services/insights_service.py` (lectura de últimos mensajes en `conversation_messages`, llamada a OpenRouter con `LLM_INSIGHTS_MODEL` + fallback y persistencia en `insight_reports`).
+- [x] Crear `tests/test_ai_tools.py` cubriendo los 6 escenarios de verificación definidos en `04-AI-AGENT-SPEC.md`.
 
 ### Definition of Done (Fase 3)
 - `pytest tests/test_ai_tools.py` pasa al 100% (con mocks de OpenRouter, sin consumir red en tests).
