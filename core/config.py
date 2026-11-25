@@ -33,9 +33,9 @@ class Settings(BaseSettings):
     # Proveedor LLM (OpenRouter)
     LLM_BASE_URL: str = "https://openrouter.ai/api/v1"
     LLM_API_KEY: str = ""
-    LLM_MODEL: str = "nvidia/nemotron-3-nano-30b-a3b:free"
-    LLM_INSIGHTS_MODEL: str = "nvidia/nemotron-3-super-120b-a12b:free"
-    LLM_FALLBACK_MODELS: str = ""
+    LLM_MODEL: str = "nvidia/nemotron-3.5-lightning:free"
+    LLM_INSIGHTS_MODEL: str = "nvidia/nemotron-3-ultra-550b-a55b:free"
+    LLM_FALLBACK_MODELS: str = "nvidia/nemotron-3.5-super-vl:free,baidu/ernie-5.5-flash-preview:free"
     OPENROUTER_SITE_URL: str = ""
     OPENROUTER_APP_NAME: str = "Valhia Comanda"
 
