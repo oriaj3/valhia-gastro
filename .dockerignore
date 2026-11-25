@@ -1,0 +1,33 @@
+# Entornos y secretos
+.git/
+.gitignore
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+*service-account*.json
+*credentials*.json
+
+# Artefactos generados y cachés
+.web/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Datos locales (se montan por volumen ./data:/app/data)
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/*.sqlite*
+
+# Tests y docs auxiliares
+tests/
+.woodpecker.yml
+.DS_Store
+.vscode/
+.idea/

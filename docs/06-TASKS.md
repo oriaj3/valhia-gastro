@@ -139,9 +139,9 @@ Este documento es la hoja de ruta para construir el proyecto siguiendo **Spec-Dr
 **Referencias:** Requisitos de entrega del TFM, `02-ARCHITECTURE.md` (sección 7).
 
 ### Tareas
-- [ ] Crear `Dockerfile` multi-stage optimizado para Reflex en modo producción y `docker-compose.yml` con volumen persistente `./data:/app/data` y archivo `.env`.
-- [ ] Verificar arranque limpio con `docker compose up --build` (incluyendo ejecución automática de creación de tablas + seed si la BD está vacía).
-- [ ] Redactar `README.md` completo cumpliendo 100% los requisitos del TFM:
+- [x] Crear `Dockerfile` multi-stage optimizado para Reflex en modo producción y `docker-compose.yml` con volumen persistente `./data:/app/data` y archivo `.env`.
+- [ ] Verificar arranque limpio con `docker compose up --build` (incluyendo ejecución automática de creación de tablas + seed si la BD está vacía). *(Pendiente de ejecutar en el servidor `ubuntu-dev` con Docker).*
+- [x] Modificar `README.md` completo cumpliendo 100% los requisitos del TFM:
   - Descripción general del proyecto y valor comercial (arquitectura preparada para TPV).
   - Stack tecnológico utilizado (Python, Reflex, SQLite WAL, OpenRouter, WhatsApp/Telegram, Google Calendar).
   - Instalación y ejecución (local y con Docker Compose).
@@ -149,7 +149,7 @@ Este documento es la hoja de ruta para construir el proyecto siguiendo **Spec-Dr
   - Funcionalidades principales.
   - **Credenciales de prueba** (`usuario` y `contraseña` demo).
   - Espacios reservados listos para rellenar con: **URL de despliegue** (`https://comanda.valhia.<ext>`), **URL de Slides** y **URL del Vídeo**.
-- [ ] Ejecutar suite completa de `pytest` y revisión final de archivos sensibles (confirmar que `.env` y credenciales JSON de Google están en `.gitignore`).
+- [x] Ejecutar suite completa de `pytest` y revisión final de archivos sensibles (confirmar que `.env` y credenciales JSON de Google están en `.gitignore`).
 
 ### Definition of Done (Fase 7)
 - `docker compose up -d --build` levanta la app accesible y funcional, manteniendo datos tras un `docker compose restart`.

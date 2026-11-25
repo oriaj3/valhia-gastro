@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     # Aplicación y Seguridad
     APP_ENV: str = "development"
     APP_TIMEZONE: str = "Europe/Madrid"
+    API_URL: str = "http://localhost:8000"
     DATABASE_URL: str = "sqlite:///data/comanda.db"
     MENU_FILE_PATH: str = "data/carta.md"
     ADMIN_DEFAULT_USER: str = "admin"

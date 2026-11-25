@@ -1,0 +1,40 @@
+when:
+  branch: main
+  event: push
+
+steps:
+  - name: test
+    image: python:3.12-slim
+    commands:
+      - pip install --no-cache-dir -e ".[dev]"
+      - pytest -v
+
+  - name: deploy
+    image: docker:cli
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /apps/valhia-comanda:/apps/valhia-comanda
+    commands:
+      - set -eu
+      - mkdir -p /apps/valhia-comanda/data
+      - '[ -f /apps/valhia-comanda/data/carta.md ] || cp data/carta.md /apps/valhia-comanda/data/carta.md'
+      - API_URL_VAL="http://localhost:8085"
+      - HOST_PORT_VAL="8085"
+      - |
+        if [ -f /apps/valhia-comanda/.env ]; then
+          parsed_api=$(grep -E '^API_URL=' /apps/valhia-comanda/.env | tail -n1 | cut -d'=' -f2- | tr -d '"' | tr -d "'")
+          parsed_port=$(grep -E '^HOST_PORT=' /apps/valhia-comanda/.env | tail -n1 | cut -d'=' -f2- | tr -d '"' | tr -d "'")
+          [ -n "$parsed_api" ] && API_URL_VAL="$parsed_api"
+          [ -n "$parsed_port" ] && HOST_PORT_VAL="$parsed_port"
+        fi
+      - docker build --build-arg API_URL="$API_URL_VAL" -t valhia-comanda:latest .
+      - docker rm -f valhia-comanda || true
+      - |
+        docker run -d \
+          --name valhia-comanda \
+          --restart unless-stopped \
+          --env-file /apps/valhia-comanda/.env \
+          -e GRANIAN_WORKERS=1 \
+          -p "$HOST_PORT_VAL:8000" \
+          -v /apps/valhia-comanda/data:/app/data \
+          valhia-comanda:latest

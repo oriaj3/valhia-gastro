@@ -1,0 +1,26 @@
+services:
+  valhia-comanda:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        API_URL: ${API_URL:-http://localhost:8000}
+    container_name: valhia-comanda
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      GRANIAN_WORKERS: "1"
+    ports:
+      - "${HOST_PORT:-8085}:8000"
+    volumes:
+      # Persiste comanda.db (+ -wal/-shm) y permite editar data/carta.md en caliente
+      - ./data:/app/data
+      # Opcional: descomentar si usas archivo Service Account de Google Calendar
+      # - ./google-service-account.json:/app/google-service-account.json:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
