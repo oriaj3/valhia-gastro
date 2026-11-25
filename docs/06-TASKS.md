@@ -14,14 +14,14 @@ Este documento es la hoja de ruta para construir el proyecto siguiendo **Spec-Dr
 **Referencias:** `AGENTS.md`, `02-ARCHITECTURE.md` (secciones 2, 3, 4A, 6), `04-AI-AGENT-SPEC.md` (sección 3).
 
 ### Tareas
-- [ ] Inicializar estructura de carpetas (`core/`, `valhia_comanda/`, `data/`, `tests/`) y archivos base (`pyproject.toml`, `rxconfig.py`, `.gitignore`, `.env.example` incluyendo variables de OpenRouter: `LLM_BASE_URL`, `LLM_MODEL`, `LLM_INSIGHTS_MODEL`, `LLM_FALLBACK_MODELS`, `OPENROUTER_SITE_URL`, `OPENROUTER_APP_NAME`).
-- [ ] Implementar `core/config.py` con `pydantic-settings` cargando todas las variables de `.env`.
-- [ ] Crear `data/carta.md` completo (18-20 productos repartidos en `Pizzas`, `Entrantes`, `Bebidas` y `Postres`, incluyendo opciones sin gluten, veganas, sin lactosa y al menos 1 producto con `Disponible: No` para pruebas).
-- [ ] Implementar `core/providers/menu_provider.py` (`MenuItem`, interfaz `MenuProvider` y `MarkdownMenuProvider` con filtrado por categoría, alérgenos, ingredientes y precio máximo).
-- [ ] Implementar `core/db/database.py` (engine SQLite con *event listener* ejecutando `PRAGMA journal_mode=WAL;`, `PRAGMA busy_timeout=5000;`, `PRAGMA foreign_keys=ON;`).
-- [ ] Implementar todos los modelos SQLModel en `core/db/models.py` (`Order`, `Reservation`, `Alert`, `ConversationMessage`, `InsightReport`, `AdminUser`).
-- [ ] Implementar `core/services/auth_service.py` (hashing seguro de contraseñas y validación de login) y `core/db/seed.py` (usuario admin demo, pedidos de ejemplo en varios estados, reservas, alertas y conversaciones realistas para probar Insights).
-- [ ] Crear `tests/conftest.py` (BD SQLite en memoria) y `tests/test_menu_provider.py`.
+- [x] Inicializar estructura de carpetas (`core/`, `valhia_comanda/`, `data/`, `tests/`) y archivos base (`pyproject.toml`, `rxconfig.py`, `.gitignore`, `.env.example` incluyendo variables de OpenRouter: `LLM_BASE_URL`, `LLM_MODEL`, `LLM_INSIGHTS_MODEL`, `LLM_FALLBACK_MODELS`, `OPENROUTER_SITE_URL`, `OPENROUTER_APP_NAME`).
+- [x] Implementar `core/config.py` con `pydantic-settings` cargando todas las variables de `.env`.
+- [x] Crear `data/carta.md` completo (18-20 productos repartidos en `Pizzas`, `Entrantes`, `Bebidas` y `Postres`, incluyendo opciones sin gluten, veganas, sin lactosa y al menos 1 producto con `Disponible: No` para pruebas).
+- [x] Implementar `core/providers/menu_provider.py` (`MenuItem`, interfaz `MenuProvider` y `MarkdownMenuProvider` con filtrado por categoría, alérgenos, ingredientes y precio máximo).
+- [x] Implementar `core/db/database.py` (engine SQLite con *event listener* ejecutando `PRAGMA journal_mode=WAL;`, `PRAGMA busy_timeout=5000;`, `PRAGMA foreign_keys=ON;`).
+- [x] Implementar todos los modelos SQLModel en `core/db/models.py` (`Order`, `Reservation`, `Alert`, `ConversationMessage`, `InsightReport`, `AdminUser`).
+- [x] Implementar `core/services/auth_service.py` (hashing seguro de contraseñas y validación de login) y `core/db/seed.py` (usuario admin demo, pedidos de ejemplo en varios estados, reservas, alertas y conversaciones realistas para probar Insights).
+- [x] Crear `tests/conftest.py` (BD SQLite en memoria) y `tests/test_menu_provider.py`.
 
 ### Definition of Done (Fase 1)
 - `pytest tests/test_menu_provider.py` pasa al 100%.
