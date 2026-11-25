@@ -149,8 +149,8 @@ cp .env.example .env
 | `BASE_PREP_MINUTES` / `MINUTES_PER_ACTIVE_ORDER` / `MINUTES_PER_ITEM` / `MAX_PREP_MINUTES` | `15` / `4` / `2` / `60` | Parámetros de cálculo dinámico de espera. |
 | `LLM_BASE_URL` | `https://openrouter.ai/api/v1` | Endpoint compatible con OpenAI de OpenRouter. |
 | `LLM_API_KEY` | *(obligatorio para IA)* | Clave API de OpenRouter (`sk-or-v1-...`). |
-| `LLM_MODEL` | `nvidia/nemotron-3-nano-30b-a3b:free` | Modelo principal de baja latencia con *Tool Calling*. |
-| `LLM_INSIGHTS_MODEL` | `nvidia/nemotron-3-super-120b-a12b:free` | Modelo analítico para generar informes en `/insights`. |
+| `LLM_MODEL` | `nvidia/nemotron-3.5-lightning:free` | Modelo principal de baja latencia con *Tool Calling*. |
+| `LLM_INSIGHTS_MODEL` | `nvidia/nemotron-3-ultra-550b-a55b:free` | Modelo analítico para generar informes en `/insights`. |
 | `LLM_FALLBACK_MODELS` | *(lista separada por comas)* | Slugs de respaldo para *model routing* automático en OpenRouter. |
 | `OPENROUTER_SITE_URL` / `OPENROUTER_APP_NAME` | `https://comanda.valhia.es` / `"Valhia Comanda"` | Cabeceras recomendadas por OpenRouter. |
 | `WHATSAPP_TOKEN` / `WHATSAPP_PHONE_NUMBER_ID` / `WHATSAPP_VERIFY_TOKEN` | `""` / `""` / `valhia_verify_token` | Credenciales de WhatsApp Cloud API (si están vacías usa modo *log/mock*). |

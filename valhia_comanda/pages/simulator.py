@@ -14,6 +14,7 @@ _QUICK_CHIPS = [
     "Somos 3 y queremos gastar unos 40€, ¿qué nos recomiendas?",
     "Quiero pedir 1 Margarita y 1 Watami para recoger",
     "Reserva mesa mañana a las 21:00 para 4 personas",
+    "Hola! me gusta mucho el roquefort que pizza me recomiendas?",
 ]
 
 

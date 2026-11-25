@@ -1,3 +1,6 @@
+*.db
+.web
+.states
 # Entorno y secretos
 .env
 .env.*
