@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from sqlalchemy import Engine, event
+from sqlalchemy.pool import StaticPool
 from sqlmodel import Session, SQLModel, create_engine
 
 from core.config import settings
@@ -41,12 +42,14 @@ def create_db_engine(database_url: str | None = None) -> Engine:
     """Crea un engine SQLAlchemy/SQLModel configurado para SQLite en modo WAL."""
     url = database_url or settings.DATABASE_URL
     is_sqlite = url.startswith("sqlite")
-    connect_args: dict[str, Any] = {}
+    engine_kwargs: dict[str, Any] = {}
     if is_sqlite:
         _ensure_sqlite_directory(url)
-        connect_args["check_same_thread"] = False
+        engine_kwargs["connect_args"] = {"check_same_thread": False}
+        if url in {"sqlite:///:memory:", "sqlite://"}:
+            engine_kwargs["poolclass"] = StaticPool
 
-    db_engine = create_engine(url, echo=False, connect_args=connect_args)
+    db_engine = create_engine(url, echo=False, **engine_kwargs)
     if is_sqlite:
         event.listen(db_engine, "connect", _configure_sqlite_pragmas)
     return db_engine

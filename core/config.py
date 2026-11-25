@@ -45,6 +45,7 @@ class Settings(BaseSettings):
 
     # Telegram Bot API
     TELEGRAM_BOT_TOKEN: str = ""
+    TELEGRAM_WEBHOOK_SECRET: str = ""
 
     # Google Calendar
     GOOGLE_CALENDAR_ID: str = ""

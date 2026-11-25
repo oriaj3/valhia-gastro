@@ -76,18 +76,18 @@ Este documento es la hoja de ruta para construir el proyecto siguiendo **Spec-Dr
 **Referencias:** `03-API-AND-WEBHOOKS.md` (completo).
 
 ### Tareas
-- [ ] Implementar `core/providers/channels/base.py` (`ButtonOption`, `IncomingMessage`, `OutgoingMessage`, `ChannelAdapter` ABC).
-- [ ] Implementar `core/providers/channels/whatsapp.py` (`httpx` asíncrono para `send_text` y `send_buttons`, modo *log/mock* si faltan credenciales).
-- [ ] Implementar `core/providers/channels/telegram.py` (`httpx` asíncrono para `send_text`, `send_buttons` con `inline_keyboard` y `answer_callback_query`).
-- [ ] Implementar `core/providers/channels/simulator.py` (persiste mensajes salientes y avisos de *"Pedido Listo"* directamente en `conversation_messages`).
-- [ ] Implementar manejador determinista `handle_interactive_action` (`confirm_order:{id}`, `cancel_order:{id}`) y enrutador unificado de mensajes entrantes.
-- [ ] Conectar `order_service.mark_order_ready(order_id)` con el `ChannelAdapter` correspondiente para enviar el aviso automático al cliente.
-- [ ] Implementar `valhia_comanda/webhooks.py` con los endpoints FastAPI:
+- [x] Implementar `core/providers/channels/base.py` (`ButtonOption`, `IncomingMessage`, `OutgoingMessage`, `ChannelAdapter` ABC).
+- [x] Implementar `core/providers/channels/whatsapp.py` (`httpx` asíncrono para `send_text` y `send_buttons`, modo *log/mock* si faltan credenciales).
+- [x] Implementar `core/providers/channels/telegram.py` (`httpx` asíncrono para `send_text`, `send_buttons` con `inline_keyboard` y `answer_callback_query`).
+- [x] Implementar `core/providers/channels/simulator.py` (persiste mensajes salientes y avisos de *"Pedido Listo"* directamente en `conversation_messages`).
+- [x] Implementar manejador determinista `handle_interactive_action` (`confirm_order:{id}`, `cancel_order:{id}`) y enrutador unificado de mensajes entrantes.
+- [x] Conectar `order_service.mark_order_ready(order_id)` con el `ChannelAdapter` correspondiente para enviar el aviso automático al cliente.
+- [x] Implementar `valhia_comanda/webhooks.py` con los endpoints FastAPI:
   - `GET /api/health`
   - `GET /webhook/whatsapp` y `POST /webhook/whatsapp`
   - `POST /webhook/telegram`
-- [ ] Montar los webhooks en `app.api` dentro de `valhia_comanda/valhia_comanda.py`.
-- [ ] Crear `tests/test_webhooks.py` usando `TestClient` de FastAPI (verificación Meta 200/403, payloads de texto y botón de WhatsApp y Telegram, manejo seguro devolviendo 200 ante eventos ignorados).
+- [x] Montar los webhooks en `app.api` dentro de `valhia_comanda/valhia_comanda.py`.
+- [x] Crear `tests/test_webhooks.py` usando `TestClient` de FastAPI (verificación Meta 200/403, payloads de texto y botón de WhatsApp y Telegram, manejo seguro devolviendo 200 ante eventos ignorados).
 
 ### Definition of Done (Fase 4)
 - `pytest` pasa al 100% en toda la suite (Fases 1 a 4).

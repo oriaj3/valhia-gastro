@@ -1,6 +1,6 @@
 # 03 - Contratos de API, Webhooks y Mensajería — `valhia-comanda`
 
-Todos los endpoints HTTP y webhooks se montan directamente en la instancia FastAPI interna de Reflex (`app.api`) desde `valhia_comanda/webhooks.py`, evitando levantar servidores adicionales.
+Todos los endpoints HTTP y webhooks se montan directamente en el servidor ASGI/FastAPI de Reflex (`api_transformer` en `rx.App` / `app.api`) desde `valhia_comanda/webhooks.py`, evitando levantar servidores adicionales.
 
 ---
 
@@ -136,6 +136,7 @@ Header: `Authorization: Bearer {WHATSAPP_TOKEN}`
 ## 5. Integración Telegram Bot API
 
 ### A. Recepción (`POST /webhook/telegram`)
+- Si `TELEGRAM_WEBHOOK_SECRET` está configurado en `.env`, se valida la cabecera `X-Telegram-Bot-Api-Secret-Token` (respondiendo `403 Forbidden` si no coincide).
 - **Mensaje de texto (`"message"` en payload y `"text"` en `message`):**
   - `user_id` = `str(payload["message"]["chat"]["id"])`
   - `user_name` = `payload["message"]["from"].get("first_name")`
