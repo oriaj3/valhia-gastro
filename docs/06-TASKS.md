@@ -33,18 +33,18 @@ Este documento es la hoja de ruta para construir el proyecto siguiendo **Spec-Dr
 **Referencias:** `02-ARCHITECTURE.md` (secciones 4B, 5), `03-API-AND-WEBHOOKS.md` (secciones 6, 7, 8).
 
 ### Tareas
-- [ ] Implementar `core/providers/calendar_provider.py` (`CalendarProvider` ABC, `GoogleCalendarProvider` con Service Account y `MockCalendarProvider` automático cuando no hay credenciales en `.env`).
-- [ ] Implementar `core/services/prep_time_service.py` (cálculo dinámico de tiempo de preparación basado en pedidos activos `confirmed`/`preparing` de los últimos 45 minutos).
-- [ ] Implementar `core/services/alert_service.py` (crear alerta, listar alertas, contar no leídas, marcar como leída y marcar todas como leídas).
-- [ ] Implementar `core/services/order_service.py`:
+- [x] Implementar `core/providers/calendar_provider.py` (`CalendarProvider` ABC, `GoogleCalendarProvider` con Service Account y `MockCalendarProvider` automático cuando no hay credenciales en `.env`).
+- [x] Implementar `core/services/prep_time_service.py` (cálculo dinámico de tiempo de preparación basado en pedidos activos `confirmed`/`preparing` de los últimos 45 minutos).
+- [x] Implementar `core/services/alert_service.py` (crear alerta, listar alertas, contar no leídas, marcar como leída y marcar todas como leídas).
+- [x] Implementar `core/services/order_service.py`:
   - Creación de pedidos `draft` validando productos y recalculando `total_amount` desde `MenuProvider`.
   - Confirmación (`draft` -> `confirmed`) recalculando tiempo estimado (idempotente).
   - Transiciones de estado (`confirmed` -> `preparing` -> `ready` -> `delivered`, y `cancelled` generando alerta si ya estaba confirmado/preparando).
   - Gancho para disparar aviso automático al cliente cuando pasa a `ready`.
-- [ ] Implementar `core/services/reservation_service.py`:
+- [x] Implementar `core/services/reservation_service.py`:
   - Comprobación de horario (`13:00-16:00` y `19:30-23:30`) y disponibilidad (`CalendarProvider` + SQLite frente a `RESTAURANT_MAX_TABLES_PER_SLOT`).
   - Crear, modificar y cancelar reservas sincronizando con `CalendarProvider` y generando alertas automáticas en `alerts` al modificar o cancelar.
-- [ ] Crear tests unitarios: `tests/test_prep_time.py`, `tests/test_order_service.py` y `tests/test_reservation_service.py`.
+- [x] Crear tests unitarios: `tests/test_prep_time.py`, `tests/test_order_service.py` y `tests/test_reservation_service.py`.
 
 ### Definition of Done (Fase 2)
 - `pytest` pasa al 100% en todos los tests de Fase 1 y Fase 2.
