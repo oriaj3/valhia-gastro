@@ -64,7 +64,7 @@ def handle_interactive_action(
 
     if action_name == "confirm_order":
         existing = order_service.get_order_by_id(session, raw_id)
-        if existing is None or existing.customer_phone != user_id:
+        if existing is None or existing.customer_phone != user_id or existing.channel != channel:
             reply = f"No he encontrado el pedido #{raw_id} asociado a tu cuenta."
             _persist_assistant_message(session, channel, user_id, reply)
             return OutgoingMessage(text=reply)
@@ -75,8 +75,13 @@ def handle_interactive_action(
             return OutgoingMessage(text=reply)
 
         try:
-            confirmed = order_service.confirm_order(session, raw_id, customer_phone=user_id)
-        except ValueError as exc:
+            confirmed = order_service.confirm_order(
+                session,
+                raw_id,
+                customer_phone=user_id,
+                channel=channel,
+            )
+        except (ValueError, PermissionError) as exc:
             reply = str(exc)
             _persist_assistant_message(session, channel, user_id, reply)
             return OutgoingMessage(text=reply)
@@ -92,7 +97,12 @@ def handle_interactive_action(
 
     if action_name == "cancel_order":
         try:
-            cancelled = order_service.cancel_order(session, raw_id, customer_phone=user_id)
+            cancelled = order_service.cancel_order(
+                session,
+                raw_id,
+                customer_phone=user_id,
+                channel=channel,
+            )
             reply = (
                 f"Pedido #{cancelled.id} cancelado. "
                 "Si quieres modificar algo o pedir otra cosa, dímelo."

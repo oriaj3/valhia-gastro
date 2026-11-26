@@ -57,7 +57,7 @@ class SimulatorState(rx.State):
 
     def _ensure_session_id(self) -> None:
         if not self.sim_session_id:
-            self.sim_session_id = f"sim_{uuid.uuid4().hex[:8]}"
+            self.sim_session_id = f"sim_{uuid.uuid4().hex[:12]}"
 
     def _load_history_from_db(self) -> int:
         """Lee conversation_messages filtrando por session_id='simulator:<sim_session_id>'."""
@@ -144,7 +144,7 @@ class SimulatorState(rx.State):
     @rx.event
     async def start_new_conversation(self):
         """Reinicia el simulador generando un nuevo sim_session_id."""
-        self.sim_session_id = f"sim_{uuid.uuid4().hex[:8]}"
+        self.sim_session_id = f"sim_{uuid.uuid4().hex[:12]}"
         self.messages = []
         self.used_button_message_ids = []
         self.input_text = ""

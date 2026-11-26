@@ -200,11 +200,16 @@ def _get_reservation_or_raise(session: Session, reservation_id: int) -> Reservat
 def _verify_reservation_ownership(
     reservation: Reservation,
     customer_phone: str | None,
+    channel: str | None = None,
 ) -> None:
-    """Impide que un cliente modifique o cancele reservas de otro usuario."""
+    """Impide que un cliente modifique o cancele reservas de otro usuario o canal."""
     if customer_phone is not None and reservation.customer_phone != customer_phone:
         raise PermissionError(
             f"La reserva #{reservation.id} no pertenece al cliente indicado."
+        )
+    if channel is not None and reservation.channel != channel:
+        raise PermissionError(
+            f"La reserva #{reservation.id} no pertenece al canal indicado."
         )
 
 
@@ -213,13 +218,14 @@ def modify_reservation(
     calendar_provider: CalendarProvider,
     reservation_id: int,
     customer_phone: str | None = None,
+    channel: str | None = None,
     new_datetime: datetime | None = None,
     new_party_size: int | None = None,
     new_notes: str | None = None,
 ) -> Reservation:
     """Modifica una reserva existente, actualiza el calendario y genera alerta automática."""
     reservation = _get_reservation_or_raise(session, reservation_id)
-    _verify_reservation_ownership(reservation, customer_phone)
+    _verify_reservation_ownership(reservation, customer_phone, channel=channel)
 
     if reservation.status not in ACTIVE_RESERVATION_STATUSES:
         raise ValueError(
@@ -284,11 +290,12 @@ def cancel_reservation(
     calendar_provider: CalendarProvider,
     reservation_id: int,
     customer_phone: str | None = None,
+    channel: str | None = None,
     reason: str | None = None,
 ) -> Reservation:
     """Cancela una reserva, elimina su evento del calendario y crea una alerta no leída."""
     reservation = _get_reservation_or_raise(session, reservation_id)
-    _verify_reservation_ownership(reservation, customer_phone)
+    _verify_reservation_ownership(reservation, customer_phone, channel=channel)
 
     if reservation.status == "cancelled":
         return reservation
@@ -343,18 +350,20 @@ def complete_reservation(session: Session, reservation_id: int) -> Reservation:
 def get_customer_reservations(
     session: Session,
     customer_phone: str,
+    channel: str | None = None,
     now: datetime | None = None,
 ) -> list[Reservation]:
-    """Devuelve reservas activas futuras pertenecientes al cliente."""
+    """Devuelve reservas activas de hoy o futuras pertenecientes al cliente y canal."""
     reference_utc = _to_utc_aware(now) if now is not None else utc_now()
+    stmt = select(Reservation).where(
+        Reservation.customer_phone == customer_phone,
+        Reservation.status.in_(ACTIVE_RESERVATION_STATUSES),
+    )
+    if channel is not None:
+        stmt = stmt.where(Reservation.channel == channel)
     rows = list(
         session.exec(
-            select(Reservation)
-            .where(
-                Reservation.customer_phone == customer_phone,
-                Reservation.status.in_(ACTIVE_RESERVATION_STATUSES),
-            )
-            .order_by(Reservation.reservation_datetime.asc())
+            stmt.order_by(Reservation.reservation_datetime.asc())
         ).all()
     )
     return [

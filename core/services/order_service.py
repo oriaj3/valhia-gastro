@@ -1,15 +1,17 @@
 """Servicio de dominio para el ciclo de vida de pedidos para recoger."""
 
 from collections.abc import Awaitable, Callable
-from datetime import datetime
+from datetime import date, datetime, timezone
 import inspect
 import json
 import logging
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, Field
 from sqlmodel import Session, select
 
+from core.config import settings
 from core.db.models import Order, utc_now
 from core.providers.menu_provider import MenuProvider
 from core.services.alert_service import create_alert
@@ -95,23 +97,38 @@ def _get_order_or_raise(session: Session, order_id: int) -> Order:
     return order
 
 
-def _verify_order_ownership(order: Order, customer_phone: str | None) -> None:
-    """Valida pertenencia del pedido cuando actúa un cliente."""
+def _verify_order_ownership(
+    order: Order,
+    customer_phone: str | None,
+    channel: str | None = None,
+) -> None:
+    """Valida pertenencia estricta del pedido al usuario (y canal si se indica)."""
     if customer_phone is not None and order.customer_phone != customer_phone:
         raise PermissionError(
             f"El pedido #{order.id} no pertenece al cliente indicado."
         )
+    if channel is not None and order.channel != channel:
+        raise PermissionError(
+            f"El pedido #{order.id} no pertenece al canal indicado."
+        )
+
+
+def _order_local_date(dt: datetime) -> date:
+    """Convierte un datetime UTC/naive de pedido a fecha local en APP_TIMEZONE."""
+    utc_dt = dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt.astimezone(timezone.utc)
+    return utc_dt.astimezone(ZoneInfo(settings.APP_TIMEZONE)).date()
 
 
 def confirm_order(
     session: Session,
     order_id: int,
     customer_phone: str | None = None,
+    channel: str | None = None,
     now: datetime | None = None,
 ) -> Order:
     """Confirma un pedido en draft de forma idempotente recalculando el tiempo estimado."""
     order = _get_order_or_raise(session, order_id)
-    _verify_order_ownership(order, customer_phone)
+    _verify_order_ownership(order, customer_phone, channel=channel)
 
     if order.status == "confirmed":
         return order
@@ -218,12 +235,18 @@ def cancel_order(
     session: Session,
     order_id: int,
     customer_phone: str | None = None,
+    channel: str | None = None,
+    target_date: date | None = None,
     reason: str | None = None,
     now: datetime | None = None,
 ) -> Order:
     """Cancela un pedido y crea alerta automática si ya estaba confirmado o en preparación."""
     order = _get_order_or_raise(session, order_id)
-    _verify_order_ownership(order, customer_phone)
+    _verify_order_ownership(order, customer_phone, channel=channel)
+    if target_date is not None and _order_local_date(order.created_at) != target_date:
+        raise PermissionError(
+            f"El pedido #{order.id} no corresponde al día actual."
+        )
 
     if order.status == "cancelled":
         return order
@@ -277,16 +300,19 @@ def get_order_by_id(session: Session, order_id: int) -> Order | None:
 def get_customer_orders(
     session: Session,
     customer_phone: str,
-    limit: int = 5,
+    channel: str | None = None,
+    target_date: date | None = None,
+    limit: int = 10,
 ) -> list[Order]:
-    """Devuelve los últimos pedidos de un cliente ordenados por fecha descendente."""
-    stmt = (
-        select(Order)
-        .where(Order.customer_phone == customer_phone)
-        .order_by(Order.created_at.desc(), Order.id.desc())
-        .limit(limit)
-    )
-    return list(session.exec(stmt).all())
+    """Devuelve los pedidos del cliente filtrando por canal y fecha local si se indican."""
+    stmt = select(Order).where(Order.customer_phone == customer_phone)
+    if channel is not None:
+        stmt = stmt.where(Order.channel == channel)
+    stmt = stmt.order_by(Order.created_at.desc(), Order.id.desc())
+    rows = list(session.exec(stmt).all())
+    if target_date is not None:
+        rows = [order for order in rows if _order_local_date(order.created_at) == target_date]
+    return rows[:limit]
 
 
 def list_orders(

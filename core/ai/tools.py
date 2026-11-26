@@ -1,13 +1,13 @@
 """Definición de las 10 tools del agente, validación Pydantic y ejecución segura."""
 
-from dataclasses import dataclass
-from datetime import datetime, timezone
+from dataclasses import dataclass, field
+from datetime import date, datetime, timezone
 import json
 import logging
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from pydantic import BaseModel, Field, ValidationError, field_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 from sqlmodel import Session
 
 from core.config import settings
@@ -16,6 +16,11 @@ from core.providers.menu_provider import MenuProvider
 from core.services import order_service, prep_time_service, reservation_service
 
 logger = logging.getLogger(__name__)
+
+
+def _today_local() -> date:
+    """Devuelve la fecha actual en la zona horaria del restaurante."""
+    return datetime.now(ZoneInfo(settings.APP_TIMEZONE)).date()
 
 
 @dataclass
@@ -27,36 +32,43 @@ class ToolContext:
     calendar_provider: CalendarProvider
     user_id: str
     channel: str
+    current_date: date = field(default_factory=_today_local)
 
 
-class GetMenuItemsArgs(BaseModel):
+class _StrictToolArgs(BaseModel):
+    """Esquema base estricto que rechaza parámetros inyectados o no declarados."""
+
+    model_config = ConfigDict(extra="forbid")
+
+
+class GetMenuItemsArgs(_StrictToolArgs):
     category: str | None = None
     exclude_allergens: list[str] | None = None
     include_ingredients: list[str] | None = None
     max_price: float | None = Field(default=None, gt=0)
 
 
-class GetEstimatedPrepTimeArgs(BaseModel):
+class GetEstimatedPrepTimeArgs(_StrictToolArgs):
     pass
 
 
-class DraftOrderItemArgs(BaseModel):
+class DraftOrderItemArgs(_StrictToolArgs):
     product_name: str = Field(min_length=1)
     qty: int = Field(ge=1)
     notes: str | None = None
 
 
-class CreateDraftOrderArgs(BaseModel):
+class CreateDraftOrderArgs(_StrictToolArgs):
     customer_name: str = Field(min_length=1)
     items: list[DraftOrderItemArgs] = Field(min_length=1)
     notes: str | None = None
 
 
-class GetMyOrdersArgs(BaseModel):
+class GetMyOrdersArgs(_StrictToolArgs):
     pass
 
 
-class CancelMyOrderArgs(BaseModel):
+class CancelMyOrderArgs(_StrictToolArgs):
     order_id: int = Field(ge=1)
     reason: str | None = None
 
@@ -71,7 +83,7 @@ def _validate_time_str(value: str) -> str:
     return value.strip()
 
 
-class CheckTableAvailabilityArgs(BaseModel):
+class CheckTableAvailabilityArgs(_StrictToolArgs):
     date: str
     time: str
     party_size: int = Field(ge=1)
@@ -87,7 +99,7 @@ class CheckTableAvailabilityArgs(BaseModel):
         return _validate_time_str(v)
 
 
-class CreateReservationArgs(BaseModel):
+class CreateReservationArgs(_StrictToolArgs):
     customer_name: str = Field(min_length=1)
     date: str
     time: str
@@ -105,11 +117,11 @@ class CreateReservationArgs(BaseModel):
         return _validate_time_str(v)
 
 
-class GetMyReservationsArgs(BaseModel):
+class GetMyReservationsArgs(_StrictToolArgs):
     pass
 
 
-class ModifyReservationArgs(BaseModel):
+class ModifyReservationArgs(_StrictToolArgs):
     reservation_id: int = Field(ge=1)
     new_date: str | None = None
     new_time: str | None = None
@@ -127,7 +139,7 @@ class ModifyReservationArgs(BaseModel):
         return _validate_time_str(v) if v is not None else None
 
 
-class CancelReservationArgs(BaseModel):
+class CancelReservationArgs(_StrictToolArgs):
     reservation_id: int = Field(ge=1)
     reason: str | None = None
 
@@ -212,7 +224,7 @@ TOOLS_SCHEMA: list[dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "get_my_orders",
-            "description": "Consulta los últimos 5 pedidos del cliente actual.",
+            "description": "Consulta únicamente los pedidos del día actual del cliente actual en su sesión.",
             "parameters": {"type": "object", "properties": {}, "additionalProperties": False},
         },
     },
@@ -369,7 +381,6 @@ def _handle_get_estimated_prep_time(
         "ok": True,
         "estimated_minutes": est.estimated_minutes,
         "estimated_pickup_time": est.pickup_time_local_str,
-        "active_orders": est.active_orders,
     }
 
 
@@ -404,7 +415,13 @@ def _handle_create_draft_order(args: CreateDraftOrderArgs, ctx: ToolContext) -> 
 
 
 def _handle_get_my_orders(_args: GetMyOrdersArgs, ctx: ToolContext) -> dict[str, Any]:
-    orders = order_service.get_customer_orders(ctx.session, customer_phone=ctx.user_id, limit=5)
+    orders = order_service.get_customer_orders(
+        ctx.session,
+        customer_phone=ctx.user_id,
+        channel=ctx.channel,
+        target_date=ctx.current_date,
+        limit=10,
+    )
     return {
         "ok": True,
         "orders": [
@@ -425,6 +442,8 @@ def _handle_cancel_my_order(args: CancelMyOrderArgs, ctx: ToolContext) -> dict[s
         session=ctx.session,
         order_id=args.order_id,
         customer_phone=ctx.user_id,
+        channel=ctx.channel,
+        target_date=ctx.current_date,
         reason=args.reason,
     )
     return {
@@ -448,7 +467,6 @@ def _handle_check_table_availability(
     return {
         "ok": True,
         "available": result.available,
-        "remaining_tables": result.remaining_tables,
         "reason": result.reason,
     }
 
@@ -478,7 +496,11 @@ def _handle_create_reservation(args: CreateReservationArgs, ctx: ToolContext) ->
 
 
 def _handle_get_my_reservations(_args: GetMyReservationsArgs, ctx: ToolContext) -> dict[str, Any]:
-    rows = reservation_service.get_customer_reservations(ctx.session, customer_phone=ctx.user_id)
+    rows = reservation_service.get_customer_reservations(
+        ctx.session,
+        customer_phone=ctx.user_id,
+        channel=ctx.channel,
+    )
     reservations_payload: list[dict[str, Any]] = []
     for res in rows:
         res_date, res_time = _format_local_date_time(res.reservation_datetime)
@@ -502,7 +524,11 @@ def _handle_modify_reservation(args: ModifyReservationArgs, ctx: ToolContext) ->
     new_dt: datetime | None = None
     if args.new_date is not None or args.new_time is not None:
         existing = reservation_service._get_reservation_or_raise(ctx.session, args.reservation_id)
-        reservation_service._verify_reservation_ownership(existing, ctx.user_id)
+        reservation_service._verify_reservation_ownership(
+            existing,
+            ctx.user_id,
+            channel=ctx.channel,
+        )
         cur_date, cur_time = _format_local_date_time(existing.reservation_datetime)
         new_dt = _local_dt(args.new_date or cur_date, args.new_time or cur_time)
 
@@ -511,6 +537,7 @@ def _handle_modify_reservation(args: ModifyReservationArgs, ctx: ToolContext) ->
         calendar_provider=ctx.calendar_provider,
         reservation_id=args.reservation_id,
         customer_phone=ctx.user_id,
+        channel=ctx.channel,
         new_datetime=new_dt,
         new_party_size=args.new_party_size,
         new_notes=args.new_notes,
@@ -532,6 +559,7 @@ def _handle_cancel_reservation(args: CancelReservationArgs, ctx: ToolContext) ->
         calendar_provider=ctx.calendar_provider,
         reservation_id=args.reservation_id,
         customer_phone=ctx.user_id,
+        channel=ctx.channel,
         reason=args.reason,
     )
     return {
@@ -598,7 +626,12 @@ def execute_tool_call(
 
     try:
         return handler(validated_args, ctx)
-    except (ValueError, PermissionError) as exc:
+    except PermissionError:
+        return {
+            "ok": False,
+            "error": "No se encontró ese registro asociado a tu sesión actual.",
+        }
+    except ValueError as exc:
         return {"ok": False, "error": str(exc)}
     except Exception:
         logger.exception("Error inesperado ejecutando tool '%s'", tool_name)

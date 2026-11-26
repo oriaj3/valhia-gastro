@@ -1,8 +1,10 @@
 """Orquestador conversacional con OpenRouter (AsyncOpenAI) y bucle de Tool Calling."""
 
+from datetime import datetime, timezone
 import json
 import logging
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from openai import AsyncOpenAI
 from pydantic import BaseModel, Field
@@ -123,11 +125,12 @@ class ConversationalAgent:
         session.add(user_msg)
         session.commit()
 
+        now_local = datetime.now(timezone.utc).astimezone(ZoneInfo(settings.APP_TIMEZONE))
         history = self._load_recent_history(session, session_id)
         messages: list[dict[str, Any]] = [
             {
                 "role": "system",
-                "content": build_system_prompt(customer_name=user_name),
+                "content": build_system_prompt(customer_name=user_name, now=now_local),
             },
             *history,
         ]
@@ -138,6 +141,7 @@ class ConversationalAgent:
             calendar_provider=self.calendar_provider,
             user_id=user_id,
             channel=channel,
+            current_date=now_local.date(),
         )
 
         extra_body = build_models_extra_body(settings.LLM_MODEL)

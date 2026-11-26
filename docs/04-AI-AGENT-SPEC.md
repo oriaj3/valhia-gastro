@@ -146,7 +146,7 @@ Todas las herramientas devuelven un `dict` serializable a JSON con un campo `"ok
 
 2. **`get_estimated_prep_time`**
    * **Parámetros:** ninguno.
-   * **Retorno:** `{"estimated_minutes": int, "estimated_pickup_time": "HH:MM", "active_orders": int}`.
+   * **Retorno:** `{"estimated_minutes": int, "estimated_pickup_time": "HH:MM"}` (no expone conteos internos de pedidos activos).
 
 ### B. Pedidos para Recoger
 
@@ -164,19 +164,19 @@ Todas las herramientas devuelven un `dict` serializable a JSON con un campo `"ok
    * **Efecto en el orquestador:** Al detectar `requires_button_confirmation: true`, adjunta automáticamente los botones `confirm_order:{order_id}` y `cancel_order:{order_id}` al `OutgoingMessage`.
 
 4. **`get_my_orders`**
-   * **Parámetros:** ninguno (usa `user_id` inyectado).
-   * **Retorno:** Últimos 5 pedidos del cliente con `order_id`, `status`, `total_amount`, `estimated_pickup_time`, `items`.
+   * **Parámetros:** ninguno (usa `user_id`, `channel` y `current_date` inyectados desde contexto).
+   * **Retorno:** Pedidos del día actual (`current_date`) pertenecientes únicamente al `(user_id, channel)` actual (`[]` si no hay ninguno).
 
 5. **`cancel_my_order`**
    * **Parámetros:** `order_id: int`, `reason: str | None`.
-   * **Lógica:** Verifica pertenencia al `user_id`. Si estaba `confirmed` o `preparing`, cancela y **crea una alerta** (`order_cancelled`) en `alerts`. Si ya está `ready` o `delivered`, devuelve error indicando que debe llamar al local.
+   * **Lógica:** Verifica pertenencia estricta al `(user_id, channel)` y que el pedido sea del día actual. Si estaba `confirmed` o `preparing`, cancela y **crea una alerta** (`order_cancelled`) en `alerts`. Si ya está `ready` o `delivered`, devuelve error indicando que debe llamar al local.
 
 ### C. Reservas y Google Calendar
 
 6. **`check_table_availability`**
    * **Parámetros:** `date: str` (`YYYY-MM-DD`), `time: str` (`HH:MM`), `party_size: int`.
    * **Lógica:** Valida horario de apertura y consulta solapamientos en `CalendarProvider` + SQLite frente a `RESTAURANT_MAX_TABLES_PER_SLOT`.
-   * **Retorno:** `{"available": bool, "remaining_tables": int, "reason": str | None}`.
+   * **Retorno:** `{"available": bool, "reason": str | None}` (no expone el conteo exacto de mesas libres u ocupadas).
 
 7. **`create_reservation`**
    * **Parámetros:** `customer_name: str`, `date: str` (`YYYY-MM-DD`), `time: str` (`HH:MM`), `party_size: int`, `notes: str | None`.
