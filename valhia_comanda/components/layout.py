@@ -222,6 +222,11 @@ def protected_page(
                 margin_x="auto",
                 padding="24px",
             ),
+            rx.moment(
+                interval=8000,
+                on_change=AuthState.poll_alerts,
+                display="none",
+            ),
             width="100%",
             min_height="100vh",
             background="#F8FAFC",

@@ -49,16 +49,35 @@ def _status_badge(status: rx.Var) -> rx.Component:
     )
 
 
+def _alert_type_badge(alert: AlertDTO) -> rx.Component:
+    return rx.match(
+        alert.alert_type,
+        ("new_order", rx.badge("Nuevo pedido", color_scheme="orange", variant="soft")),
+        ("order_cancelled", rx.badge("Pedido cancelado", color_scheme="red", variant="soft")),
+        ("new_reservation", rx.badge("Nueva reserva", color_scheme="blue", variant="soft")),
+        ("reservation_modified", rx.badge("Reserva modificada", color_scheme="amber", variant="soft")),
+        ("reservation_cancelled", rx.badge("Reserva cancelada", color_scheme="red", variant="soft")),
+        rx.badge("Aviso", color_scheme="gray", variant="soft"),
+    )
+
+
 def _alert_card(alert: AlertDTO) -> rx.Component:
     return rx.box(
         rx.hstack(
             rx.vstack(
                 rx.hstack(
+                    rx.match(
+                        alert.category,
+                        ("order", rx.icon("shopping-bag", size=16, color="#EA580C")),
+                        ("reservation", rx.icon("calendar-check", size=16, color="#2563EB")),
+                        rx.icon("bell", size=16, color="var(--slate-10)"),
+                    ),
                     rx.cond(
                         ~alert.is_read,
                         rx.badge("Nueva", color_scheme="red", variant="solid"),
                         rx.badge("Leída", color_scheme="gray", variant="soft"),
                     ),
+                    _alert_type_badge(alert),
                     rx.text(alert.title, weight="bold", size="2", color="var(--slate-12)"),
                     rx.text(alert.created_at_str, size="1", color="var(--slate-9)"),
                     spacing="2",
@@ -79,9 +98,9 @@ def _alert_card(alert: AlertDTO) -> rx.Component:
                     variant="soft",
                     color_scheme="tomato",
                     cursor="pointer",
-                    on_click=DashboardState.mark_read(alert.id),
+                    on_click=DashboardState.mark_read(alert.id).stop_propagation,
                 ),
-                rx.fragment(),
+                rx.icon("chevron-right", size=16, color="var(--slate-8)"),
             ),
             justify="between",
             align="center",
@@ -94,6 +113,9 @@ def _alert_card(alert: AlertDTO) -> rx.Component:
         border="1px solid #E2E8F0",
         border_left=rx.cond(~alert.is_read, "4px solid #E5484D", "1px solid #E2E8F0"),
         width="100%",
+        cursor="pointer",
+        _hover={"border_color": "#CBD5E1", "background": "#F8FAFC"},
+        on_click=DashboardState.open_alert(alert.id, alert.target_route),
     )
 
 
@@ -259,6 +281,11 @@ def dashboard_page() -> rx.Component:
             columns=rx.breakpoints(initial="1", lg="2"),
             spacing="4",
             width="100%",
+        ),
+        rx.moment(
+            interval=8000,
+            on_change=DashboardState.poll_dashboard,
+            display="none",
         ),
         spacing="5",
         width="100%",

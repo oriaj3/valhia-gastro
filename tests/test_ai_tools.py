@@ -175,7 +175,7 @@ def test_tools_modify_and_cancel_reservation_sync_and_create_alerts(
     )
     assert mod_b["ok"] is False
     assert cancel_b["ok"] is False
-    assert count_unread_alerts(db_session) == 0
+    assert count_unread_alerts(db_session) == 1
 
     # Usuario A modifica y luego cancela su reserva
     ctx_a = _make_ctx(db_session, real_menu_provider, calendar, user_id="user_A", channel="telegram")
@@ -186,7 +186,7 @@ def test_tools_modify_and_cancel_reservation_sync_and_create_alerts(
     )
     assert mod_a["ok"] is True
     assert mod_a["status"] == "modified"
-    assert count_unread_alerts(db_session) == 1
+    assert count_unread_alerts(db_session) == 2
 
     cancel_a = execute_tool_call(
         "cancel_reservation",
@@ -195,7 +195,7 @@ def test_tools_modify_and_cancel_reservation_sync_and_create_alerts(
     )
     assert cancel_a["ok"] is True
     assert cancel_a["status"] == "cancelled"
-    assert count_unread_alerts(db_session) == 2
+    assert count_unread_alerts(db_session) == 3
     alerts = list_alerts(db_session, unread_only=True)
     assert all(a.is_read is False for a in alerts)
 

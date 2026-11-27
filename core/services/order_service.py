@@ -119,6 +119,31 @@ def _order_local_date(dt: datetime) -> date:
     return utc_dt.astimezone(ZoneInfo(settings.APP_TIMEZONE)).date()
 
 
+_CHANNEL_LABELS: dict[str, str] = {
+    "whatsapp": "WhatsApp",
+    "telegram": "Telegram",
+    "simulator": "Simulador",
+    "web": "Simulador",
+}
+
+
+def _format_channel_label(channel: str) -> str:
+    """Devuelve el nombre legible del canal de origen."""
+    return _CHANNEL_LABELS.get(channel, channel.capitalize())
+
+
+def _format_order_items_summary(items_json: str) -> str:
+    """Formatea un resumen compacto de artículos desde items_json."""
+    try:
+        items_list = json.loads(items_json)
+        summary = ", ".join(
+            f"{it.get('qty', 1)}x {it.get('name', '')}" for it in items_list
+        )
+        return summary or "artículos del pedido"
+    except (TypeError, json.JSONDecodeError):
+        return "artículos del pedido"
+
+
 def confirm_order(
     session: Session,
     order_id: int,
@@ -144,6 +169,30 @@ def confirm_order(
     order.updated_at = now or utc_now()
 
     session.add(order)
+    pickup_str = ""
+    if order.estimated_pickup_time is not None:
+        pickup_utc = (
+            order.estimated_pickup_time.replace(tzinfo=timezone.utc)
+            if order.estimated_pickup_time.tzinfo is None
+            else order.estimated_pickup_time
+        )
+        pickup_local = pickup_utc.astimezone(ZoneInfo(settings.APP_TIMEZONE))
+        pickup_str = f" · Recogida ~{pickup_local.strftime('%H:%M')}"
+
+    summary = _format_order_items_summary(order.items_json)
+    channel_label = _format_channel_label(order.channel)
+    create_alert(
+        session=session,
+        alert_type="new_order",
+        reference_id=order.id or order_id,
+        title=f"Nuevo pedido #{order.id}",
+        message=(
+            f"{order.customer_name} ({channel_label}) · "
+            f"{order.total_amount:.2f} €{pickup_str} · [{summary}]"
+        ),
+        commit=False,
+        deduplicate=True,
+    )
     session.commit()
     session.refresh(order)
     logger.info("Pedido #%s confirmado (~%d min).", order.id, order.estimated_prep_minutes)
@@ -265,13 +314,7 @@ def cancel_order(
     session.add(order)
 
     if previous_status in {"confirmed", "preparing"}:
-        try:
-            items_list = json.loads(order.items_json)
-            summary = ", ".join(
-                f"{it.get('qty', 1)}x {it.get('name', '')}" for it in items_list
-            )
-        except (TypeError, json.JSONDecodeError):
-            summary = "artículos del pedido"
+        summary = _format_order_items_summary(order.items_json)
 
         reason_suffix = f" Motivo: {reason}." if reason else ""
         create_alert(

@@ -25,10 +25,16 @@ class AlertDTO(BaseModel):
 
     id: int
     alert_type: str
+    reference_id: int
+    category: str
+    target_route: str
     title: str
     message: str
     is_read: bool
     created_at_str: str
+
+
+_ORDER_ALERT_TYPES = {"new_order", "order_cancelled"}
 
 
 class OrderSummaryDTO(BaseModel):
@@ -146,6 +152,9 @@ class DashboardState(rx.State):
                 AlertDTO(
                     id=a.id or 0,
                     alert_type=a.alert_type,
+                    reference_id=a.reference_id,
+                    category="order" if a.alert_type in _ORDER_ALERT_TYPES else "reservation",
+                    target_route="/pedidos" if a.alert_type in _ORDER_ALERT_TYPES else "/reservas",
                     title=a.title,
                     message=a.message,
                     is_read=a.is_read,
@@ -168,6 +177,25 @@ class DashboardState(rx.State):
             auth.unread_alerts_count = unread
         finally:
             self.is_loading = False
+
+    @rx.event
+    async def poll_dashboard(self, _ts: str = "") -> None:
+        """Refresca periódicamente alertas y KPIs sin interrumpir la UI."""
+        auth = await self.get_state(AuthState)
+        if not auth.is_authenticated:
+            return
+        unread = self._populate_from_db()
+        auth.unread_alerts_count = unread
+
+    @rx.event
+    async def open_alert(self, alert_id: int, target_route: str):
+        """Marca la alerta como leída al abrirla y navega a su sección (/pedidos o /reservas)."""
+        with session_scope() as session:
+            mark_alert_read(session, alert_id)
+        unread = self._populate_from_db()
+        auth = await self.get_state(AuthState)
+        auth.unread_alerts_count = unread
+        return rx.redirect(target_route or "/")
 
     @rx.event
     async def mark_read(self, alert_id: int):

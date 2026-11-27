@@ -325,7 +325,7 @@ def test_telegram_webhook_secret_text_and_callback_query(
     with Session(in_memory_engine) as session:
         order = session.get(Order, order_id)
         assert order is not None and order.status == "cancelled"
-        assert count_unread_alerts(session) == 1
+        assert count_unread_alerts(session) == 2
 
 
 def test_webhooks_return_200_even_when_router_raises_unexpected_error(

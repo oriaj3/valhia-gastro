@@ -205,7 +205,9 @@ Cuando el agente ejecuta la tool `create_draft_order(...)`, crea un pedido en SQ
 
 ## 8. Alertas Internas (Bot -> Panel Web)
 
-Se inserta automáticamente un registro en `alerts` (`is_read = False`) cada vez que un cliente ejecuta de forma autónoma por chat:
+Se inserta automáticamente un registro en `alerts` (`is_read = False`) de forma idempotente cada vez que un cliente ejecuta de forma autónoma por chat:
+- **Nuevo pedido confirmado (`new_order`):** incluye `#order_id`, canal (`whatsapp` / `telegram` / `simulator`), nombre del cliente, importe total, hora estimada de recogida y resumen de artículos.
+- **Nueva reserva (`new_reservation`):** incluye `#reservation_id`, canal, nombre del cliente, número de comensales y fecha/hora.
 - **Modificación de reserva (`reservation_modified`):** incluye fecha/hora anterior vs. nueva y cambio de comensales.
 - **Cancelación de reserva (`reservation_cancelled`):** incluye nombre, fecha/hora y teléfono.
 - **Cancelación de pedido ya confirmado (`order_cancelled`):** incluye `#order_id`, nombre del cliente y artículos afectados.

@@ -140,7 +140,7 @@ PRAGMA foreign_keys=ON;
 | Campo | Tipo Python / SQL | Restricciones / Notas |
 | :--- | :--- | :--- |
 | `id` | `int \| None` | Primary Key, autoincremental |
-| `alert_type` | `str` | `"reservation_modified" \| "reservation_cancelled" \| "order_cancelled"` |
+| `alert_type` | `str` | `"new_order" \| "new_reservation" \| "reservation_modified" \| "reservation_cancelled" \| "order_cancelled"` |
 | `reference_id` | `int` | ID de la reserva o pedido afectado |
 | `title` | `str` | Título corto (ej. `"Reserva #12 cancelada"`) |
 | `message` | `str` | Detalle legible del cambio realizado por el cliente |

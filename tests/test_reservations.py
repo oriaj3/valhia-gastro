@@ -121,7 +121,7 @@ def test_modify_and_cancel_reservation_sync_calendar_and_create_alerts(
     assert modified.status == "modified"
     assert modified.party_size == 5
     assert "5 pers." in calendar.events[event_id]["summary"]
-    assert count_unread_alerts(db_session) == 1
+    assert count_unread_alerts(db_session) == 2
 
     # Usuario A cancela la reserva
     cancelled = cancel_reservation(
@@ -134,11 +134,15 @@ def test_modify_and_cancel_reservation_sync_calendar_and_create_alerts(
     assert cancelled.status == "cancelled"
     assert cancelled.google_event_id is None
     assert event_id not in calendar.events
-    assert count_unread_alerts(db_session) == 2
+    assert count_unread_alerts(db_session) == 3
 
     alerts = list_alerts(db_session)
-    assert {a.alert_type for a in alerts} == {"reservation_cancelled", "reservation_modified"}
-    assert mark_all_alerts_read(db_session) == 2
+    assert {a.alert_type for a in alerts} == {
+        "new_reservation",
+        "reservation_cancelled",
+        "reservation_modified",
+    }
+    assert mark_all_alerts_read(db_session) == 3
     assert count_unread_alerts(db_session) == 0
 
 

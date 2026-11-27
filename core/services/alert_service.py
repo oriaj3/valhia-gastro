@@ -16,8 +16,25 @@ def create_alert(
     title: str,
     message: str,
     commit: bool = True,
+    deduplicate: bool = False,
 ) -> Alert:
-    """Crea una nueva alerta no leída en la base de datos."""
+    """Crea una nueva alerta no leída en la base de datos (opcionalmente idempotente)."""
+    if deduplicate:
+        existing = session.exec(
+            select(Alert).where(
+                Alert.alert_type == alert_type,
+                Alert.reference_id == reference_id,
+            )
+        ).first()
+        if existing is not None:
+            logger.debug(
+                "Alerta duplicada omitida [%s] ref=%s (id=%s)",
+                alert_type,
+                reference_id,
+                existing.id,
+            )
+            return existing
+
     alert = Alert(
         alert_type=alert_type,
         reference_id=reference_id,

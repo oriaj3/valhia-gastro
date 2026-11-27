@@ -183,9 +183,10 @@ def test_cancel_confirmed_order_creates_unread_alert_and_checks_ownership(
         reason="Cambio de planes",
     )
     assert cancelled.status == "cancelled"
-    assert count_unread_alerts(db_session) == 1
+    assert count_unread_alerts(db_session) == 2
 
     alerts = list_alerts(db_session)
     assert alerts[0].alert_type == "order_cancelled"
     assert alerts[0].reference_id == cancelled.id
+    assert any(a.alert_type == "new_order" and a.reference_id == cancelled.id for a in alerts)
     assert len(get_customer_orders(db_session, "user_A")) == 1

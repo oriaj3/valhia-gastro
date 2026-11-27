@@ -183,6 +183,27 @@ def create_reservation(
     event_id = calendar_provider.create_event(reservation)
     reservation.google_event_id = event_id
     session.add(reservation)
+
+    local_dt = _to_local_datetime(_db_dt_to_utc(reservation.reservation_datetime))
+    channel_label = {
+        "whatsapp": "WhatsApp",
+        "telegram": "Telegram",
+        "simulator": "Simulador",
+        "web": "Simulador",
+    }.get(reservation.channel, reservation.channel.capitalize())
+    create_alert(
+        session=session,
+        alert_type="new_reservation",
+        reference_id=reservation.id or 0,
+        title=f"Nueva reserva #{reservation.id}",
+        message=(
+            f"{reservation.customer_name} ({channel_label}) · "
+            f"{reservation.party_size} pers. · {local_dt.strftime('%d/%m %H:%M')}"
+        ),
+        commit=False,
+        deduplicate=True,
+    )
+
     session.commit()
     session.refresh(reservation)
     logger.info("Reserva #%s creada para %s (%s).", reservation.id, reservation.customer_name, event_id)

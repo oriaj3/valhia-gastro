@@ -38,6 +38,13 @@ class AuthState(rx.State):
             self.unread_alerts_count = count_unread_alerts(session)
 
     @rx.event
+    def poll_alerts(self, _ts: str = "") -> None:
+        """Refresca el contador de alertas en segundo plano para la topbar."""
+        if not self.is_authenticated:
+            return
+        self.refresh_unread_alerts()
+
+    @rx.event
     def require_auth(self):
         """Protege rutas privadas redirigiendo a /login si no hay sesión activa."""
         if not self.is_authenticated:
