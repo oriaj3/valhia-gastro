@@ -101,7 +101,8 @@ valhia-comanda/
 │   ├── 03-API-AND-WEBHOOKS.md        # Contratos de webhooks y botones interactivos
 │   ├── 04-AI-AGENT-SPEC.md           # OpenRouter, System Prompt, Tools e Insights
 │   ├── 05-UI-SPEC.md                 # Especificación de vistas y UX en Reflex
-│   └── 06-TASKS.md                   # Plan de implementación dividido en 7 fases
+│   ├── 06-TASKS.md                   # Plan de implementación dividido en 7 fases
+│   └── 07-SECURITY-AND-PRIVACY.md    # Arquitectura Zero-Trust, Anti-IDOR y privacidad
 ├── core/                             # Lógica de negocio 100% Python puro (sin Reflex)
 │   ├── config.py                     # Configuración tipada con pydantic-settings
 │   ├── db/                           # Conexión SQLite WAL, modelos SQLModel y seed
@@ -121,6 +122,7 @@ valhia-comanda/
     ├── test_orders.py
     ├── test_reservations.py
     ├── test_ai_tools.py
+    ├── test_bot_security.py
     └── test_webhooks.py
 ```
 
@@ -249,14 +251,28 @@ Una vez desplegada la aplicación bajo HTTPS en `https://comanda.valhia.<ext>`:
 
 ---
 
-## 8. Documentación Adicional (SDD)
+## 8. Seguridad y Privacidad (Zero-Trust & Anti-IDOR)
+
+El asistente conversacional está protegido mediante una arquitectura **Zero-Trust y Anti-IDOR** en múltiples capas:
+
+* **Aislamiento estricto en backend (`core/`):** Las herramientas de pedidos y reservas inyectan `user_id`, `channel` y `current_date` directamente desde el contexto autenticado en Python (`ToolContext`), filtrando siempre por usuario, canal y fecha actual (devolviendo `[]` si no hay pedidos hoy, sin *fallbacks* globales).
+* **Validación estricta de esquemas:** Todos los parámetros de entrada de herramientas validan con Pydantic `ConfigDict(extra="forbid")`, rechazando inyecciones de `user_id`, `phone` o `channel` desde el LLM, y sin exponer métricas operativas (`active_orders`, `remaining_tables`).
+* **Blindaje contra *prompt injection*:** El *system prompt* prohíbe explícitamente revelar métricas del negocio, datos de terceros/días anteriores o detalles técnicos internos (incluso ante suplantación de rol).
+* **Verificación continua:** La suite `tests/test_bot_security.py` valida el aislamiento y las reglas de confidencialidad en cada ejecución.
+
+Consulta todos los detalles técnicos en [docs/07-SECURITY-AND-PRIVACY.md](docs/07-SECURITY-AND-PRIVACY.md).
+
+---
+
+## 9. Documentación Adicional (SDD)
 
 Toda la especificación de ingeniería previa al desarrollo se encuentra versionada en el repositorio:
 
-* `AGENTS.md` — Reglas estrictas de arquitectura y convenciones.
-* `docs/01-PRD.md` — Visión de producto, roles y alcance del MVP.
-* `docs/02-ARCHITECTURE.md` — Esquema SQLite WAL, proveedores desacoplados y despliegue.
-* `docs/03-API-AND-WEBHOOKS.md` — Contratos HTTP, payloads de Meta/Telegram y botones interactivos.
-* `docs/04-AI-AGENT-SPEC.md` — OpenRouter, *model routing*, formato de `carta.md` y catálogo de 10 *tools*.
-* `docs/05-UI-SPEC.md` — Diseño visual SaaS y mapa de pantallas en Reflex.
-* `docs/06-TASKS.md` — Plan de implementación dividido en 7 fases verificables.
+* [AGENTS.md](AGENTS.md) — Reglas estrictas de arquitectura y convenciones.
+* [docs/01-PRD.md](docs/01-PRD.md) — Visión de producto, roles y alcance del MVP.
+* [docs/02-ARCHITECTURE.md](docs/02-ARCHITECTURE.md) — Esquema SQLite WAL, proveedores desacoplados y despliegue.
+* [docs/03-API-AND-WEBHOOKS.md](docs/03-API-AND-WEBHOOKS.md) — Contratos HTTP, payloads de Meta/Telegram y botones interactivos.
+* [docs/04-AI-AGENT-SPEC.md](docs/04-AI-AGENT-SPEC.md) — OpenRouter, *model routing*, formato de `carta.md` y catálogo de 10 *tools*.
+* [docs/05-UI-SPEC.md](docs/05-UI-SPEC.md) — Diseño visual SaaS y mapa de pantallas en Reflex.
+* [docs/06-TASKS.md](docs/06-TASKS.md) — Plan de implementación dividido en 7 fases verificables.
+* [docs/07-SECURITY-AND-PRIVACY.md](docs/07-SECURITY-AND-PRIVACY.md) — Arquitectura de seguridad Zero-Trust, Anti-IDOR y privacidad.
