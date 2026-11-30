@@ -12,8 +12,8 @@ Aplicación web de gestión para restaurantes y pizzerías conectada a un **asis
 | Recurso | Enlace |
 | :--- | :--- |
 | 🌐 **Aplicación Desplegada (Demo en vivo)** | `https://comanda.valhia.<ext>` *(completar antes de la entrega)* |
-| 📽️ **Presentación (Slides)** | `[Añadir enlace público a las Slides]` |
-| 🎥 **Vídeo Explicativo y Demostración** | `[Añadir enlace público al Vídeo]` |
+| 📽️ **Presentación (Slides)** | https://docs.google.com/presentation/d/1cgkah7coAiObJo1O1HXdfLt6q9qABDMVt_cYsSYxjl8/edit?usp=drive_link |
+| 🎥 **Vídeo Explicativo y Demostración** | https://drive.google.com/file/d/1Yc3NiU-rHmA9axCqLZxxab-2tK4ZfPJS/view?usp=drive_link |
 
 ### 🔑 Credenciales de Prueba (Panel de Administración)
 
